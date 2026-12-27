@@ -132,3 +132,9 @@ First commit/PR dates verified (Atlantic/Canary); base: `master` at `8974b35` (a
 - **Context:** `npm run audit:check` failed `verify` on every open PR, including Dependabot #76 and #77, on high **GHSA-fc5q-39xc-vjpf** (`picomatch` ≤4.0.7, ReDoS). GitHub withdrew the advisory on 2026-11-18 (it is not a security issue) and published no patched version. `npm audit --json` was still reporting it as an ordinary high finding; that report has no withdrawn flag.
 - **Decision:** For each high or critical GHSA that is not an accepted exception, `scripts/audit.mjs` reads `withdrawn_at` from the public GitHub Advisory API and ignores the advisory only when that field is a timestamp. A failed lookup, a missing field, or an unusable value fails the check. No static allowlist: the API field is present and specific. The lookup runs only when something would otherwise fail.
 - **Consequences:** A withdrawn advisory stops blocking CI without a review-by exception. Clearing `withdrawn_at` blocks again. The check calls `api.github.com` only for those advisories, unauthenticated, one request each.
+
+## ADR-021 · Temporary tar exceptions via netlify-cli
+**2026-12-27 · Accepted**.
+- **Context:** High `tar` advisories (`<=8.0.1`) remain after bumping `netlify-cli` to 27.33.0. That CLI still depends on `tar` 7.x. Forcing `tar` 8 is outside the CLI's declared range.
+- **Decision:** Accept the concrete high `tar` GHSAs in `scripts/audit.mjs`, each with the same reason (`tar` is a development deploy tool, not runtime or bundle) and **review by 2027-03-01**. After that date `audit:check` fails again.
+- **Consequences:** `verify` can pass while upstream still ships `tar` 7. A new high advisory, or the review date, blocks CI until the exception is renewed or `tar` is patched.

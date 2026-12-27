@@ -1,5 +1,12 @@
 import { describe, expect, it, vi } from 'vitest'
-import { AuditReportError, blockingAdvisories, parseAuditReport, pendingAdvisories, withdrawnAdvisoryIds } from '../../scripts/audit.mjs'
+import {
+  ACCEPTED_ADVISORIES,
+  AuditReportError,
+  blockingAdvisories,
+  parseAuditReport,
+  pendingAdvisories,
+  withdrawnAdvisoryIds,
+} from '../../scripts/audit.mjs'
 
 const advisory = (id: string, severity: string) => ({
   source: 1,
@@ -32,6 +39,25 @@ describe('scripts/audit.mjs', () => {
     const accepted = { 'GHSA-accepted': { reviewBy: '2026-12-01', reason: 'no patch' } }
     expect(blockingAdvisories(vulnerabilities, accepted, TODAY).size).toBe(0)
     expect(blockingAdvisories(vulnerabilities, accepted, new Date('2026-12-02')).size).toBe(1)
+  })
+
+  it('accepts the netlify-cli tar advisories until 2027-03-01, then blocks them again', () => {
+    const tarAdvisoryIds = Object.keys(ACCEPTED_ADVISORIES)
+    expect(tarAdvisoryIds.length).toBeGreaterThan(0)
+    for (const advisoryId of tarAdvisoryIds) {
+      expect(ACCEPTED_ADVISORIES[advisoryId]).toEqual({
+        reviewBy: '2027-03-01',
+        reason:
+          'tar arrives only through netlify-cli, a development deploy tool; it is not used at runtime or shipped in the bundle',
+      })
+    }
+    const vulnerabilities = {
+      tar: { via: tarAdvisoryIds.map((advisoryId) => advisory(advisoryId, 'high')) },
+    }
+    expect(blockingAdvisories(vulnerabilities, ACCEPTED_ADVISORIES, new Date('2027-03-01')).size).toBe(0)
+    expect(blockingAdvisories(vulnerabilities, ACCEPTED_ADVISORIES, new Date('2027-03-02')).size).toBe(
+      tarAdvisoryIds.length,
+    )
   })
 
   describe('withdrawn GitHub advisories', () => {
