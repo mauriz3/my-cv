@@ -10,8 +10,8 @@ RUN CONTEXT=docker DEPLOY_PRIME_URL=http://localhost:8080 npm run generate
 FROM node:24.22.3-alpine@sha256:116b800c3754b440ee0aa3ed2f20f5bf3d99a554bfd9adeea09ea8017f6e85f5 AS runtime
 ENV NODE_ENV=production PORT=8080
 WORKDIR /app
-# Patch OpenSSL in the pinned Alpine image so libcrypto3 is at least 3.5.9-r2.
-RUN apk upgrade --no-cache libcrypto3 libssl3
+# Patch OpenSSL and BusyBox in the pinned Alpine image: libcrypto3 >= 3.5.9-r2, BusyBox at the Trivy fixed versions.
+RUN apk upgrade --no-cache libcrypto3 libssl3 busybox busybox-binsh ssl_client
 # The runtime has no npm dependencies, build tools, credentials, or source checkout.
 RUN rm -rf /usr/local/lib/node_modules /opt/yarn* /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/yarn*
 COPY --from=build --chown=0:0 /app/.output/public ./public
