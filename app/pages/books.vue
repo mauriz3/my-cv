@@ -2,8 +2,8 @@
 import { booksSectionUrl, clientRedirectScript, metaRefreshContent } from '~~/lib/booksShortLink'
 
 /**
- * Enlace corto a «Libros que recomiendo» (/en/books, /es/libros): 200 con la vista previa del Perfil
- * (canonical to the Profile) and skip in the client to the section, with meta refresh and script; the link is backup.
+ * Short link to «Books I recommend» (/en/books, /es/libros): 200 with its own title, description and canonical,
+ * then a client jump to the Profile section, with meta refresh and script; the visible link is the fallback.
  */
 definePageMeta({ layout: false })
 
@@ -12,7 +12,7 @@ const localePath = useLocalePath()
 const profilePath = () => localePath('index')
 const target = computed(() => booksSectionUrl(profilePath()))
 
-usePageSeo(useProfileTitle(), { canonicalPath: profilePath })
+usePageSeo(() => t('seo.booksTitle'), { description: () => t('seo.booksDescription') })
 
 useHead(() => ({
   meta: [{ 'http-equiv': 'refresh', content: metaRefreshContent(target.value) }],

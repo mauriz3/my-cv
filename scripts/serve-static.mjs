@@ -41,11 +41,12 @@ const CONTENT_TYPES = {
   '.ico': 'image/x-icon',
   '.woff2': 'font/woff2',
   '.pdf': 'application/pdf',
-  '.txt': 'text/plain; charset=utf-8'
+  '.txt': 'text/plain; charset=utf-8',
+  '.xml': 'application/xml; charset=utf-8'
 }
 
 /** MIME types Netlify serves compressed (text); images, fonts, and PDF are already compressed. */
-const COMPRESSIBLE_EXTENSIONS = new Set(['.html', '.js', '.css', '.json', '.svg', '.txt'])
+const COMPRESSIBLE_EXTENSIONS = new Set(['.html', '.js', '.css', '.json', '.svg', '.txt', '.xml'])
 
 /** Parse quality numerically, treating invalid/duplicate exclusions conservatively. */
 function encodingQualities(header) {
