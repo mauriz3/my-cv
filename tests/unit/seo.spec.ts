@@ -8,8 +8,8 @@ import { SITE_ORIGIN } from '../../lib/socialMeta'
 const HOME_DESCRIPTION_MIN = 150
 const HOME_DESCRIPTION_MAX = 160
 const HOME_KEYWORDS = {
-  en: ['Full Stack', 'Vue/Nuxt', 'TypeScript', 'Node', 'dashboards', 'Canarias'],
-  es: ['Full Stack', 'Vue/Nuxt', 'TypeScript', 'Node', 'dashboards', 'Canarias']
+  en: ['Full Stack', 'Vue/Nuxt', 'React/Next', 'TypeScript', 'Node', 'dashboards', 'Canarias'],
+  es: ['Full Stack', 'Vue/Nuxt', 'React/Next', 'TypeScript', 'Node', 'dashboards', 'Canarias']
 } as const
 
 describe('public trailing slashes', () => {
