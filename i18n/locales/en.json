@@ -232,6 +232,10 @@
     "back": "Back to profile"
   },
   "seo": {
-    "imageAlt": "Maurizio Rendon, Senior Software Engineer: preview card with his avatar on a blue background"
+    "imageAlt": "Maurizio Rendon, Senior Software Engineer: preview card with his avatar on a blue background",
+    "homeTitle": "Maurizio Rendon · Full Stack Vue/Nuxt, TypeScript and Node · Canarias",
+    "homeDescription": "Full Stack engineer in Canarias building Vue/Nuxt dashboards with TypeScript and Node.js, from APIs and data layers to clear product interfaces for teams.",
+    "booksTitle": "Books I recommend · Maurizio Rendon",
+    "booksDescription": "Two books Maurizio Rendon recommends and keeps coming back to, with a short note on why each one still shapes how he designs and builds software today."
   }
 }

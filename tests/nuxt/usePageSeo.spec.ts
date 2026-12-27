@@ -27,6 +27,10 @@ describe('usePageSeo', () => {
 
     expect(document.title).toBe('Test page')
     expect(head().querySelectorAll('link[hreflang]').length).toBeGreaterThan(0)
+    expect(head().querySelector('link[rel="canonical"]')?.getAttribute('href')).toMatch(/\/en\/$/)
+    expect([...head().querySelectorAll('link[hreflang]')].map((link) => link.getAttribute('hreflang'))).toEqual(
+      expect.arrayContaining(['en', 'es', 'x-default'])
+    )
     expect(metaContent('name="description"')).toBe(cv.motivation)
     expect(metaContent('property="og:title"')).toBe('Test page')
     expect(metaContent('property="og:type"')).toBe('profile')
@@ -45,5 +49,14 @@ describe('usePageSeo', () => {
     expect(canonical).toMatch(/\/en\/$/)
     expect(metaContent('property="og:url"') ?? canonical).toBe(canonical)
     expect(head().querySelectorAll('link[hreflang]')).toHaveLength(0)
+  })
+
+  it('uses a page-specific description when one is provided', async () => {
+    await mountPage(() => 'Books I recommend · Maurizio Rendon', {
+      description: () => 'Two books Maurizio Rendon recommends.'
+    })
+    await waitForHead(() => document.title === 'Books I recommend · Maurizio Rendon')
+    expect(metaContent('name="description"')).toBe('Two books Maurizio Rendon recommends.')
+    expect(metaContent('property="og:description"')).toBe('Two books Maurizio Rendon recommends.')
   })
 })

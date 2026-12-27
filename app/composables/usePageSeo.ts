@@ -1,3 +1,4 @@
+import { withPublicSeoUrls } from '~~/lib/seo'
 import { pointHeadToCanonical, socialImageMeta } from '~~/lib/socialMeta'
 
 const SCHEMA_ORG_CONTEXT = 'https://schema.org'
@@ -7,21 +8,26 @@ const HTML_UNSAFE_CHARACTERS = /</g
 interface PageSeoOptions {
   /** Path (with language) of the canonical page if it duplicates it: canonical and `og:url` point there, without hreflang. */
   canonicalPath?: () => string
+  /** Page-specific description; defaults to the CV motivation. */
+  description?: () => string
 }
 
 /**
  * Meta description, Open Graph, Twitter and JSON-LD (Person) from the CV data.
  * `og:url` y `og:locale` salen de `useLocaleHead`, igual que canonical y hreflang: misma URL absoluta.
  */
-export function usePageSeo(pageTitle: () => string, { canonicalPath }: PageSeoOptions = {}) {
+export function usePageSeo(pageTitle: () => string, { canonicalPath, description }: PageSeoOptions = {}) {
   const cv = useCv()
   const { t } = useI18n()
   const localeHead = useLocaleHead({ seo: true })
   // Same basis as i18n (actual domain or Netlify deployment URL).
   const { baseUrl } = useRuntimeConfig().public.i18n
+  const pageDescription = () => description?.() ?? cv.value.motivation
 
   const headTags = computed(() =>
-    canonicalPath ? pointHeadToCanonical(localeHead.value, new URL(canonicalPath(), baseUrl).href) : localeHead.value
+    withPublicSeoUrls(
+      canonicalPath ? pointHeadToCanonical(localeHead.value, new URL(canonicalPath(), baseUrl).href) : localeHead.value
+    )
   )
 
   const personJsonLd = computed(() =>
@@ -46,9 +52,9 @@ export function usePageSeo(pageTitle: () => string, { canonicalPath }: PageSeoOp
   }))
 
   useSeoMeta({
-    description: () => cv.value.motivation,
+    description: pageDescription,
     ogTitle: pageTitle,
-    ogDescription: () => cv.value.motivation,
+    ogDescription: pageDescription,
     ogType: 'profile',
     ...socialImageMeta(t('seo.imageAlt'))
   })

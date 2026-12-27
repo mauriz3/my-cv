@@ -1,7 +1,7 @@
 <script setup lang="ts">
 const { t } = useI18n()
 
-usePageSeo(useProfileTitle())
+usePageSeo(() => t('seo.homeTitle'), { description: () => t('seo.homeDescription') })
 </script>
 
 <template>
